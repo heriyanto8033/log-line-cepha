@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Log Line Cepha</title>
+<title>Log Line Cepha Injeksi</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>tailwind.config={theme:{extend:{colors:{bg:'var(--bg)',card:'var(--card)',ink:'var(--ink)',mute:'var(--mute)',line:'var(--line)',navy:'var(--navy)'}}}}</script>
@@ -23,7 +23,7 @@ select,input,textarea{color-scheme:light}
 const SB_URL='https://xyqbnsgyxlmbxvpbsgnj.supabase.co';
 const ED='cepha-line.com';
 const SB_KEY='sb_publishable_Ty5kHDPSGtOM7Oxb36C_ig_7OpRlsQ_';
-const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 
 const sbGetAll=async()=>{
   const{data,error}=await sb.from('app_store').select('key,value');
@@ -51,23 +51,27 @@ const now=()=>new Date().toISOString(),PWD=90;
 const exD=u=>{const d=new Date(u.pwAt||0);d.setDate(d.getDate()+PWD);d.setHours(23,59,59,999);return d};
 const exS=u=>{const d=exD(u);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
 const isEx=u=>exD(u).getTime()<Date.now();
-const SH=['Shift 1','Shift 2','Shift 3'],TY=['Kerusakan Mesin','Perbaikan & Setting','Alarm','Kendala Komponen'];
+const SH=['Shift 1','Shift 2','Shift 3'],TY=['Kerusakan Mesin','Perbaikan & Setting','Alarm','Kendala Komponen','Perlu Perbaikan'];
 const M=[{k:'w',n:'Washing Vial',s:'Washing',i:'Droplets',f:[['in','Jumlah Vial Masuk (pcs)'],['sisa','Sisa Tunnel (pcs)']]},{k:'f',n:'Filling Vial',s:'Filling',i:'Syringe',f:[['fill','Jumlah Filling (pcs)'],['rej','Reject Filling (pcs)']]},{k:'c',n:'Crimping',s:'Crimping',i:'Package',f:[['out','Output Akhir (pcs)'],['rej','Reject Crimping (pcs)']]},{k:'a',n:'Autoclave Fedegari',s:'Autoclave',i:'Flame',f:[]}];
 const AC=[['Rubber Stopper','Bag'],['Alucap','Bag'],['Part Filling','Set'],['Pressure Tank','Set'],['Baju','Bag'],['Tin Cadangan','Tin'],['Lainnya','']];
 const un=t=>(AC.find(x=>x[0]===t)||[])[1]||'';
 const oTxt=o=>(o.t==='Lainnya'?(o.n||'Lainnya'):o.t)+': '+o.q+(un(o.t)?' '+un(o.t):'');
 const MS=fl=>fl.m?M.filter(m=>m.k===fl.m):M,mn=fl=>fl.m?M.find(m=>m.k===fl.m).n:'Semua Mesin',nph=e=>(e.p||[]).length;
 const cmp=f=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const i=new Image();i.onerror=no;i.onload=()=>{const k=Math.min(1,800/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.7))};i.src=r.result};r.readAsDataURL(f)});
-const CF=[['date','Tanggal'],['shift','Shift'],['product','Nama Produk'],['batch','Nomor Batch'],['w.in','Washing · Vial Masuk (pcs)'],['w.sisa','Washing · Sisa Tunnel (pcs)'],['f.fill','Filling · Jumlah Filling (pcs)'],['f.rej','Filling · Reject (pcs)'],['c.out','Crimping · Output Akhir (pcs)'],['c.rej','Crimping · Reject (pcs)'],['w.partner','Washing · Partner'],['f.partner','Filling · Partner'],['c.partner','Crimping · Partner']];
+const CF=[['date','Tanggal'],['shift','Shift'],['product','Nama Produk'],['batch','Nomor Batch'],['w.in','Washing · Vial Masuk (pcs)'],['w.sisa','Washing · Sisa Tunnel (pcs)'],['f.fill','Filling · Jumlah Filling (pcs)'],['f.rej','Filling · Reject (pcs)'],['c.out','Crimping · Output Akhir (pcs)'],['c.rej','Crimping · Reject (pcs)'],['w.partner','Washing · Partner'],['f.partner','Filling · Partner'],['c.partner','Crimping · Partner'],['w.jm','Washing · Jam Mulai'],['w.js','Washing · Jam Selesai'],['f.jm','Filling · Jam Mulai'],['f.js','Filling · Jam Selesai'],['c.jm','Crimping · Jam Mulai'],['c.js','Crimping · Jam Selesai']];
 const get=(o,p)=>{const v=p.split('.').reduce((a,k)=>a==null?a:a[k],o);return v==null?'':v};
 const put=(o,p,v)=>{const[a,b]=p.split('.');return b?{...o,[a]:{...o[a],[b]:v}}:{...o,[a]:v}};
-const isN=p=>p.includes('.')&&!p.endsWith('.partner');
+const isN=p=>p.includes('.')&&!/\.(partner|jm|js)$/.test(p);
 const dur=(s,e)=>{if(!s||!e)return 0;const a=s.split(':'),b=e.split(':');const m=b[0]*60+(+b[1])-a[0]*60-(+a[1]);return m<0?m+1440:m};
-const dt=(r,k)=>r[k].ev.reduce((a,e)=>a+dur(e.s,e.e),0);
-const yl=r=>{const n=r.w.in-r.w.sisa;return n>0?r.c.out/n*100:null};
+const dt=(r,k)=>r[k].ev.filter(e=>e.type!=='Perlu Perbaikan').reduce((a,e)=>a+dur(e.s,e.e),0);
+const hasM=(r,k)=>!r.mi||!!r.mi[k],stOf=(r,k)=>(r[k]&&r[k].stat)||'Produksi',prod=(r,k)=>hasM(r,k)&&stOf(r,k)==='Produksi',fullR=r=>r.batch==='-'||['w','f','c'].some(k=>hasM(r,k)&&stOf(r,k)==='Dibatalkan')||['w','f','c'].every(k=>hasM(r,k));
+const yl=r=>{if(!prod(r,'w')||!prod(r,'c'))return null;const n=r.w.in-r.w.sisa;return n>0?r.c.out/n*100:null};
 const pc=v=>v==null?'-':v.toFixed(2)+'%';
-const agg=L=>{const s=f=>L.reduce((a,r)=>a+f(r),0),w=s(r=>r.w.in),sisa=s(r=>r.w.sisa),co=s(r=>r.c.out),net=w-sisa;return{w,sisa,net,co,fr:s(r=>r.f.rej),cr:s(r=>r.c.rej),y:net>0?co/net*100:null,dw:s(r=>dt(r,'w')),df:s(r=>dt(r,'f')),dc:s(r=>dt(r,'c')),da:s(r=>dt(r,'a'))}};
-const blank=()=>({date:today(),shift:'Shift 1',product:'',batch:'',w:{in:'',sisa:'',partner:'',ev:[]},f:{fill:'',rej:'',partner:'',ev:[]},c:{out:'',rej:'',partner:'',ev:[]},a:{o:[],ev:[]}});
+const agg=L=>{const s=f=>L.reduce((a,r)=>a+f(r),0),w=s(r=>r.w.in),sisa=s(r=>r.w.sisa),co=s(r=>r.c.out),net=w-sisa;return{w,sisa,net,co,fr:s(r=>r.f.rej),cr:s(r=>r.c.rej),y:(()=>{const C=L.filter(r=>prod(r,'w')&&prod(r,'c')),n=C.reduce((a,r)=>a+r.w.in-r.w.sisa,0),o=C.reduce((a,r)=>a+r.c.out,0);return n>0?o/n*100:null})(),dw:s(r=>dt(r,'w')),df:s(r=>dt(r,'f')),dc:s(r=>dt(r,'c')),da:s(r=>dt(r,'a'))}};
+
+const cs=()=>{const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'})),mi=n.getHours()*60+n.getMinutes(),sh=mi>=480&&mi<=990?'Shift 1':mi>990&&mi<=1410?'Shift 2':'Shift 3';if(sh==='Shift 3'&&mi<480)n.setDate(n.getDate()-1);return{date:n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate()),shift:sh}};
+const STS=['Produksi','Dibatalkan','Tanpa Produksi'];
+const blank=()=>({...cs(),product:'',batch:'',w:{in:'',sisa:'',partner:'',jm:'',js:'',stat:'Produksi',reason:'',ev:[]},f:{fill:'',rej:'',partner:'',jm:'',js:'',stat:'Produksi',reason:'',ev:[]},c:{out:'',rej:'',partner:'',jm:'',js:'',stat:'Produksi',reason:'',ev:[]},a:{o:[],stat:'Produksi',reason:'',ev:[]}});
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const inR=(d,a,z)=>(!a||d>=a)&&(!z||d<=z);
 const iso=t=>t.slice(6,10)+'-'+t.slice(3,5)+'-'+t.slice(0,2);
@@ -80,7 +84,7 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([XLSX.wr
 a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 const HD=(t,fl,by)=>[['LOG LINE CEPHA — Log Harian Line Cephalosporin'],[t],['Rentang Tanggal',rng(fl)],['Mesin',mn(fl)],['Diekspor oleh',by],['Waktu',ts()]];
 const mh=m=>m.k==='a'?['Autoclave: Output Sterilisasi']:[...m.f.map(([,l])=>m.s+': '+l),m.s+': Partner'];
-const mv=(r,m)=>m.k==='a'?[r.a.o.length?r.a.o.map(oTxt).join('; '):'-']:[...m.f.map(([f])=>r[m.k][f]),r[m.k].partner||'-'];
+const mv=(r,m)=>!hasM(r,m.k)?Array(m.k==='a'?1:m.f.length+1).fill('-'):m.k==='a'?[r.a.o.length?r.a.o.map(oTxt).join('; '):'-']:[...m.f.map(([f])=>r[m.k][f]),r[m.k].partner||'-'];
 const ao=L=>{const T={};L.forEach(r=>r.a.o.forEach(o=>{const l=o.t==='Lainnya',k=l?'Lainnya · '+(o.n||'-'):o.t+' ('+un(o.t)+')';T[k]=l?(T[k]?T[k]+', ':'')+o.q:(T[k]||0)+(+o.q||0)}));return Object.entries(T)};
 const mt=(L,m)=>m.k==='a'?ao(L):m.f.map(([f,l])=>[l,L.reduce((a,r)=>a+(+r[m.k][f]||0),0)]);
 const xLog=(L,fl)=>['Log Kejadian',sheet([['Tanggal','Shift','Batch','Mesin','Jenis Kejadian','Mulai','Selesai','Downtime (menit)','Uraian','Tindakan Perbaikan','Bukti Foto'],...EV(L,fl.m).map(({r,m,e})=>[r.date,r.shift,r.batch,m.n,e.type,e.s,e.e,dur(e.s,e.e),e.desc,e.act,nph(e)?nph(e)+' Foto terlampir':'-'])],[12,9,14,16,20,8,8,12,40,40,18])];
@@ -90,7 +94,7 @@ const xOne=(L,fl,by)=>{const g=agg(L),m=MS(fl)[0],ev=EV(L,fl.m);return[
 const xProd=(L,fl,by)=>fl.m?xOne(L,fl,by):xAll(L,fl,by);
 const xAll=(L,fl,by)=>{const g=agg(L);return[
 ['Rangkuman Yield',sheet([...HD('Rangkuman Performa & Yield',fl,by),['Shift',fl.s||'Semua'],['Nomor Batch',fl.b||'Semua'],[],['Jumlah Laporan',L.length],['Vial Masuk Washing (pcs)',g.w],['Sisa Tunnel (pcs)',g.sisa],['Net Input (pcs)',g.net],['Output Akhir Crimping (pcs)',g.co],['Yield (%)',g.y==null?'-':+g.y.toFixed(2)],['Reject Filling (pcs)',g.fr],['Reject Crimping (pcs)',g.cr],['Downtime Washing (menit)',g.dw],['Downtime Filling (menit)',g.df],['Downtime Crimping (menit)',g.dc],['Downtime Autoclave (menit)',g.da],...ao(L).map(([k,v])=>['Autoclave · '+k,v])],[34,32])],
-['Detail Produksi',sheet([['Tanggal','Shift','Produk','Batch','Washing: Vial Masuk','Washing: Sisa Tunnel','Filling: Jumlah','Filling: Reject','Crimping: Output Akhir','Crimping: Reject','Yield (%)','Downtime Washing (mnt)','Downtime Filling (mnt)','Downtime Crimping (mnt)','Output Autoclave','Downtime Autoclave (mnt)','Status','Diinput Oleh','Diverifikasi Oleh'],...L.map(r=>[r.date,r.shift,r.product,r.batch,r.w.in,r.w.sisa,r.f.fill,r.f.rej,r.c.out,r.c.rej,yS(r),dt(r,'w'),dt(r,'f'),dt(r,'c'),mv(r,M[3])[0],dt(r,'a'),r.st,r.by,r.vb||'-'])],[12,9,20,14,14,14,12,12,14,12,10,14,14,14,34,14,14,14,16])],
+['Detail Produksi',sheet([['Tanggal','Shift','Produk','Batch','Washing: Vial Masuk','Washing: Sisa Tunnel','Filling: Jumlah','Filling: Reject','Crimping: Output Akhir','Crimping: Reject','Yield (%)','Downtime Washing (mnt)','Downtime Filling (mnt)','Downtime Crimping (mnt)','Output Autoclave','Downtime Autoclave (mnt)','Status','Diinput Oleh','Diverifikasi Oleh'],...L.map(r=>[r.date,r.shift,r.product,r.batch,...[[r.w.in,r.w.sisa],[r.f.fill,r.f.rej],[r.c.out,r.c.rej]].flatMap((a,i)=>hasM(r,'wfc'[i])?a:['-','-']),yS(r),dt(r,'w'),dt(r,'f'),dt(r,'c'),mv(r,M[3])[0],dt(r,'a'),r.st,r.by,r.vb||'-'])],[12,9,20,14,14,14,12,12,14,12,10,14,14,14,34,14,14,14,16])],
 xLog(L,fl)]};
 const tb=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+h.length+'">Tidak ada data pada rentang ini.</td></tr>')+'</tbody></table>';
 const PCSS='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:11px/1.45 "IBM Plex Sans",Arial,sans-serif;color:#0f172a;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{margin:0 0 2px;font-size:20px;color:#ea580c}h2{font-size:13px;margin:16px 0 6px;border-bottom:2px solid #ea580c;padding-bottom:3px}.kop{border-bottom:3px solid #ea580c;padding-bottom:8px;margin-bottom:12px}.cards{display:flex;gap:8px}.cards div{flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:8px}.cards .y{background:#ea580c;color:#fff;border-color:#ea580c}.cards b{display:block;font-size:18px}table{width:100%;border-collapse:collapse;font-size:9.5px}th,td{border:1px solid #cbd5e1;padding:3px 4px;text-align:left;vertical-align:top}th{background:#ffedd5}tr{page-break-inside:avoid}thead{display:table-header-group}.sg{display:flex;gap:16px;margin-top:28px;page-break-inside:avoid}.sg div{flex:1;text-align:center}.sg i{display:block;height:56px;border-bottom:1px solid #0f172a;margin-bottom:4px}.lg span{display:inline-block;width:10px;height:10px;margin:0 4px 0 12px}.lg span:first-child{margin-left:0}.fc{border:1px solid #cbd5e1;border-radius:6px;padding:6px;margin-bottom:8px;page-break-inside:avoid}.ph{display:flex;gap:6px;margin-top:6px}.ph img{width:32%;max-height:210px;object-fit:contain;border:1px solid #cbd5e1}@media screen{body{max-width:210mm;margin:0 auto;padding:14mm}}';
@@ -126,7 +130,7 @@ const[u,setU]=useState(''),[p,setP]=useState('');
 const kd=e=>e.key==='Enter'&&onLogin(u.trim(),p);
 return html`<div className="grid min-h-[100dvh] place-items-center p-4"><div className="w-full max-w-sm">
 <div className="mb-5 text-center"><div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-navy text-white">${ic('Factory',28)}</div>
-<h1 className="text-2xl font-semibold">Log Line Cepha</h1><p className="text-sm text-mute">Log Harian Line Cephalosporin · CPOB/GMP</p>
+<h1 className="text-2xl font-semibold">Log Line Cepha Injeksi</h1><p className="text-sm text-mute">Log Harian Line Cephalosporin</p>
 <div className="mt-2 flex flex-col items-center gap-1.5"><${Bd} c=${sync==='ok'?GR:RD}>${sync==='ok'?'Terhubung ke Supabase Cloud':'Mode Offline (Lokal)'}<//>
 ${sync!=='ok'&&syncErr&&html`<p className="max-w-xs break-all rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-700">Detail: ${syncErr}</p>`}
 ${sync!=='ok'&&html`<button className="text-xs font-medium text-navy underline" onClick=${onRetry}>Coba hubungkan ulang</button>`}</div></div>
@@ -137,8 +141,8 @@ ${sync!=='ok'&&html`<button className="text-xs font-medium text-navy underline" 
 <button className=${PR+' w-full'} onClick=${()=>onLogin(u.trim(),p)}>${ic('Lock')} Masuk</button>
 </div></div></div>`};
 
-const Inp=({d,setD,submit,gm})=>{
-const[t,setT]=useState(0),m=M[t],x=d[m.k];
+const Inp=({d,setD,submit,gm,t,setT})=>{
+const m=M[t],x=d[m.k],st=x.stat||'Produksi';
 useEffect(()=>{if(!gm)return;const i=M.findIndex(n=>n.k===gm.k);if(i>=0)setT(i);setTimeout(()=>{const el=document.getElementById('secB');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)},[gm]);
 const top=(k,v)=>setD(s=>({...s,[k]:v}));
 const up=(f,v)=>setD(s=>({...s,[m.k]:{...s[m.k],[f]:v}}));
@@ -149,45 +153,50 @@ return html`<div className="space-y-3">
 <section className=${CD}><h2 className="mb-3 font-semibold">A. Identitas Shift & Batch</h2><div className="grid grid-cols-2 gap-3">
 <${F} l="Tanggal Laporan"><input type="date" className=${IN} value=${d.date} onChange=${e=>top('date',e.target.value)} /><//>
 <${F} l="Shift"><select className=${IN} value=${d.shift} onChange=${e=>top('shift',e.target.value)}>${SH.map(s=>html`<option key=${s}>${s}</option>`)}</select><//>
-<${F} l="Nama Produk"><input className=${IN} value=${d.product} onChange=${e=>top('product',e.target.value)} /><//>
-<${F} l="Nomor Batch"><input className=${IN} value=${d.batch} onChange=${e=>top('batch',e.target.value)} /><//></div>
-<p className="mt-2 text-xs text-mute">Tanggal terisi otomatis hari ini. Ubah bila laporan baru diinput di hari berikutnya.</p></section>
-<section id="secB" className=${CD}><h2 className="mb-3 font-semibold">B. Parameter & Kejadian per Mesin</h2>
-<div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-bg p-1">${M.map((n,i)=>html`<button key=${n.k} onClick=${()=>setT(i)} className=${'rounded-lg px-1 py-2 text-xs font-medium '+(i===t?'bg-navy text-white':'text-mute')}><div className="flex justify-center">${ic(n.i)}</div>${i+1}. ${n.s}${d[n.k].ev.length>0?' ('+d[n.k].ev.length+')':''}</button>`)}</div>
-${m.k==='a'&&html`<div className="space-y-2"><h3 className="text-sm font-semibold">Output Sterilisasi Autoclave</h3>${x.o.length===0&&html`<p className="text-sm text-mute">Belum ada item. Tambahkan jenis yang disterilisasi pada shift ini.</p>`}
+${st!=='Tanpa Produksi'&&html`<${F} l="Nama Produk"><input className=${IN} value=${d.product} onChange=${e=>top('product',e.target.value)} /><//>`}
+${st!=='Tanpa Produksi'&&html`<${F} l="Nomor Batch"><input className=${IN} value=${d.batch} onChange=${e=>top('batch',e.target.value)} /><//>`}</div>
+</section>
+<section id="secB" className=${CD}><h2 className="mb-3 font-semibold">B. Info Hasil dan Kendala Produksi</h2>
+<p className="mb-2 text-xs text-mute">Pilih mesin yang Anda operasikan. Hanya data mesin yang sedang dipilih yang disimpan saat Submit.</p><div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-bg p-1">${M.map((n,i)=>html`<button key=${n.k} onClick=${()=>setT(i)} className=${'rounded-lg px-1 py-2 text-xs font-medium '+(i===t?'bg-navy text-white':'text-mute')}><div className="flex justify-center">${ic(n.i)}</div>${i+1}. ${n.s}${d[n.k].ev.length>0?' ('+d[n.k].ev.length+')':''}</button>`)}</div>
+<div className="mb-3"><${F} l="Status Mesin pada Shift Ini"><select className=${IN} value=${st} onChange=${e=>up('stat',e.target.value)}>${STS.map(o=>html`<option key=${o}>${o}</option>`)}</select><//></div>
+${st==='Dibatalkan'&&html`<div className="mb-3"><${F} l="Alasan Pembatalan"><textarea rows="2" className=${IN} value=${x.reason||''} onChange=${e=>up('reason',e.target.value)} /><//></div>`}
+${m.k==='a'&&st!=='Tanpa Produksi'&&html`<div className="space-y-2"><h3 className="text-sm font-semibold">Output Sterilisasi Autoclave</h3>${x.o.length===0&&html`<p className="text-sm text-mute">Belum ada item. Tambahkan jenis yang disterilisasi pada shift ini.</p>`}
 ${x.o.map((o,i)=>html`<div key=${o.id} className="space-y-2 rounded-lg border border-line p-3"><div className="flex items-center gap-2"><select className=${IN} value=${o.t} onChange=${v=>ol(a=>a.map((p,j)=>j===i?{...p,t:v.target.value,q:(v.target.value==='Lainnya')!==(p.t==='Lainnya')?'':p.q}:p))}>${AC.map(([n])=>html`<option key=${n}>${n}</option>`)}</select><button className="text-rose-600" aria-label="Hapus item" onClick=${()=>ol(a=>a.filter((_,j)=>j!==i))}>${ic('Trash2')}</button></div>
 ${o.t==='Lainnya'?html`<div className="grid grid-cols-2 gap-2"><${F} l="Nama Item"><input className=${IN} value=${o.n} onChange=${v=>so(i,'n',v.target.value)} /><//><${F} l="Jumlah / Keterangan"><input className=${IN} value=${o.q} onChange=${v=>so(i,'q',v.target.value)} /><//></div>`:html`<${F} l=${'Jumlah ('+un(o.t)+')'}><div className="flex items-center gap-2"><input type="number" inputMode="numeric" min="0" className=${IN} value=${o.q} onChange=${v=>so(i,'q',v.target.value)} /><span className="text-sm font-medium text-mute">${un(o.t)}</span></div><//>`}</div>`)}
 <button className=${OU+' w-full'} onClick=${()=>ol(a=>[...a,{id:Date.now(),t:AC[0][0],n:'',q:''}])}>+ Tambah Item Autoclave</button></div>`}
-${m.k!=='a'&&html`<div className="mb-3"><${F} l="Partner / Rekan Kerja"><input className=${IN} value=${x.partner||''} placeholder="Nama rekan kerja di mesin ini" onChange=${e=>up('partner',e.target.value)} /><//></div>`}<div className="grid grid-cols-2 gap-3">${m.f.map(([f,l])=>html`<${F} key=${m.k+f} l=${l}><input type="number" inputMode="numeric" min="0" className=${IN} value=${x[f]} onChange=${e=>up(f,e.target.value)} /><//>`)}</div>
+${m.k!=='a'&&st!=='Tanpa Produksi'&&html`<div className="mb-3 grid grid-cols-2 gap-3"><${F} l="Jam Mulai"><input type="time" className=${IN} value=${x.jm||''} onChange=${e=>up('jm',e.target.value)} /><//><${F} l="Jam Selesai"><input type="time" className=${IN} value=${x.js||''} onChange=${e=>up('js',e.target.value)} /><//></div>`}${m.k!=='a'&&st!=='Tanpa Produksi'&&html`<div className="mb-3"><${F} l="Partner / Rekan Kerja"><input className=${IN} value=${x.partner||''} placeholder="Nama rekan kerja di mesin ini" onChange=${e=>up('partner',e.target.value)} /><//></div>`}<div className="grid grid-cols-2 gap-3">${st!=='Tanpa Produksi'&&m.f.map(([f,l])=>html`<${F} key=${m.k+f} l=${l}><input type="number" inputMode="numeric" min="0" className=${IN} value=${x[f]} onChange=${e=>up(f,e.target.value)} /><//>`)}</div>
 <div className="mt-4 flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">Kejadian / Kendala ${m.s}</h3><${Bd} c=${x.ev.length?RD:BL}>Downtime ${dt(d,m.k)} menit<//></div>
 ${x.ev.length===0&&html`<p className="mt-2 text-sm text-mute">Belum ada kejadian. Tambahkan bila ada kerusakan, setting, alarm, atau kendala komponen.</p>`}
 ${x.ev.map((e,i)=>html`<div key=${e.id} className="mt-3 space-y-2 rounded-lg border border-line p-3">
 <div className="flex items-center justify-between"><span className="text-xs font-semibold text-mute">Kejadian ${i+1}</span><button className="text-rose-600" aria-label="Hapus kejadian" onClick=${()=>evs(a=>a.filter((_,j)=>j!==i))}>${ic('Trash2')}</button></div>
 <select className=${IN} value=${e.type} onChange=${v=>se(i,'type',v.target.value)}>${TY.map(s=>html`<option key=${s}>${s}</option>`)}</select>
-<div className="grid grid-cols-3 items-end gap-2"><${F} l="Mulai"><input type="time" className=${IN} value=${e.s} onChange=${v=>se(i,'s',v.target.value)} /><//>
+${e.type!=='Perlu Perbaikan'&&html`<div className="grid grid-cols-3 items-end gap-2"><${F} l="Mulai"><input type="time" className=${IN} value=${e.s} onChange=${v=>se(i,'s',v.target.value)} /><//>
 <${F} l="Selesai"><input type="time" className=${IN} value=${e.e} onChange=${v=>se(i,'e',v.target.value)} /><//>
-<div className="pb-2 text-center text-sm font-semibold text-rose-600">${dur(e.s,e.e)} mnt</div></div>
+<div className="pb-2 text-center text-sm font-semibold text-rose-600">${dur(e.s,e.e)} mnt</div></div>`}
 <${F} l="Uraian Kejadian"><textarea rows="2" className=${IN} value=${e.desc} onChange=${v=>se(i,'desc',v.target.value)} /><//>
 <${F} l="Tindakan Perbaikan"><textarea rows="2" className=${IN} value=${e.act} onChange=${v=>se(i,'act',v.target.value)} /><//>
+<${F} l="Teknisi / Personil yang Menangani"><input className=${IN} value=${e.tech||''} onChange=${v=>se(i,'tech',v.target.value)} /><//>
+<${F} l="Status Penanganan"><select className=${IN} value=${e.ph||'Selesai'} onChange=${v=>se(i,'ph',v.target.value)}><option>Selesai</option><option>Belum Selesai</option></select><//>
 <${Ph} p=${e.p||[]} set=${fn=>sp(i,fn)} /></div>`)}
-<button className=${OU+' mt-3 w-full'} onClick=${()=>evs(a=>[...a,{id:Date.now(),type:TY[0],s:'',e:'',desc:'',act:'',p:[]}])}>+ Tambah Kejadian ${m.s}</button></section>
-<button className=${PR+' w-full py-3 text-base'} onClick=${submit}>${ic('ClipboardList',18)} Submit Laporan Shift</button></div>`};
+<button className=${OU+' mt-3 w-full'} onClick=${()=>evs(a=>[...a,{id:Date.now(),type:TY[0],s:'',e:'',desc:'',act:'',tech:'',ph:'Selesai',p:[]}])}>+ Tambah Kejadian ${m.s}</button></section>
+<button className=${PR+' w-full py-3 text-base'} onClick=${submit}>${ic('ClipboardList',18)} Submit Data ${m.s}</button></div>`};
 
 const Mon=({R,me,onFix,onOk})=>{
 const[z,setZ]=useState(null),[o,setO]=useState({}),V=me.role!=='Operator';
 const L=[...R].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+const PP=L.flatMap(r=>M.flatMap(m=>r[m.k].ev.filter(e=>e.type==='Perlu Perbaikan'||e.ph==='Belum Selesai').map(e=>({r,m,e}))));
 if(!L.length)return html`<div className=${CD+' text-center text-sm text-mute'}>Belum ada laporan. Submit laporan shift pertama dari tab Input Laporan.</div>`;
-return html`<div className="space-y-3">${L.map(r=>html`<article key=${r.id} className=${CD}>
-<div className="flex items-start justify-between gap-2"><div><h3 className="font-semibold">Batch ${r.batch}</h3><p className="text-sm text-mute">${r.product}</p><p className="text-xs text-mute">${fd(r.date)} · ${r.shift}</p></div>
-<div className="flex flex-col items-end gap-1"><${Bd} c=${r.st==='Terverifikasi'?GR:AM}>${r.st==='Terverifikasi'?'Terverifikasi':'Menunggu Verifikasi'}<//>${r.cor.length>0&&html`<${Bd} c=${BL}>Dikoreksi ${r.cor.length}×<//>`}</div></div>
-<div className="mt-3 divide-y divide-line rounded-lg border border-line text-sm">${M.map(m=>html`<div key=${m.k} className="flex flex-wrap items-center gap-x-3 px-3 py-2"><span className="w-28 font-medium">${m.n}</span>${m.f.map(([f,l])=>html`<span key=${f} className="text-mute">${l.replace(' (pcs)','').replace('Jumlah ','')}: <b className="text-ink">${nf(r[m.k][f])}</b></span>`)}${m.k!=='a'&&html`<span className="text-mute">Partner: <b className="text-ink">${r[m.k].partner||'-'}</b></span>`}${m.k==='a'&&html`<span className="text-mute">Output: <b className="text-ink">${r.a.o.length?r.a.o.map(oTxt).join('; '):'-'}</b></span>`}<span className=${'ml-auto text-xs font-medium '+(dt(r,m.k)?'text-rose-600':'text-mute')}>${dt(r,m.k)} mnt</span></div>`)}</div>
+return html`<div className="space-y-3">${V&&PP.length>0&&html`<section className=${CD}><h2 className="mb-2 font-semibold">Catatan Kondisi Mesin & Kendala Belum Selesai (${PP.length})</h2><div className="divide-y divide-line text-sm">${PP.slice(0,10).map(({r,m,e})=>html`<div key=${e.id} className="py-2"><b>${m.n}</b> · ${e.type} · ${fd(r.date)} · ${r.shift} · Batch ${r.batch}<div>${e.desc||'-'}</div><div className="text-mute">Dilaporkan: ${r.mi&&r.mi[m.k]?r.mi[m.k].by:r.by}</div></div>`)}</div></section>`}${L.map(r=>html`<article key=${r.id} className=${CD}>
+<div className="flex items-start justify-between gap-2"><div><h3 className="font-semibold">${r.batch==='-'?'Tanpa Produksi':'Batch '+r.batch}</h3><p className="text-sm text-mute">${r.product}</p><p className="text-xs text-mute">${fd(r.date)} · ${r.shift}</p></div>
+<div className="flex flex-col items-end gap-1"><${Bd} c=${r.st==='Terverifikasi'?GR:AM}>${r.st==='Terverifikasi'?'Terverifikasi':fullR(r)?'Menunggu Verifikasi':'Menunggu input mesin'}<//>${M.some(m=>stOf(r,m.k)==='Dibatalkan')&&html`<${Bd} c=${RD}>Ada Pembatalan<//>`}${r.cor.length>0&&html`<${Bd} c=${BL}>Dikoreksi ${r.cor.length}×<//>`}</div></div>
+<div className="mt-3 divide-y divide-line rounded-lg border border-line text-sm">${M.map(m=>!hasM(r,m.k)?html`<div key=${m.k} className="px-3 py-2 text-sm text-mute"><span className="inline-block w-28 font-medium text-ink">${m.n}</span>Belum diinput</div>`:stOf(r,m.k)==='Tanpa Produksi'?html`<div key=${m.k} className="flex flex-wrap items-center gap-x-3 px-3 py-2"><span className="w-28 font-medium">${m.n}</span><${Bd} c="bg-slate-500/15 text-slate-600">Tanpa Produksi<//><span className=${'ml-auto text-xs font-medium '+(dt(r,m.k)?'text-rose-600':'text-mute')}>${dt(r,m.k)} mnt</span></div>`:html`<div key=${m.k} className="flex flex-wrap items-center gap-x-3 px-3 py-2"><span className="w-28 font-medium">${m.n}</span>${stOf(r,m.k)==='Dibatalkan'&&html`<${Bd} c=${RD}>Dibatalkan<//><span className="w-full text-xs text-rose-600">Alasan: ${r[m.k].reason||'-'}</span>`}${m.f.map(([f,l])=>html`<span key=${f} className="text-mute">${l.replace(' (pcs)','').replace('Jumlah ','')}: <b className="text-ink">${nf(r[m.k][f])}</b></span>`)}${m.k!=='a'&&html`<span className="text-mute">Partner: <b className="text-ink">${r[m.k].partner||'-'}</b></span>`}${m.k!=='a'&&r[m.k].jm&&html`<span className="text-mute">Jam: <b className="text-ink">${r[m.k].jm}–${r[m.k].js}</b></span>`}${m.k==='a'&&html`<span className="text-mute">Output: <b className="text-ink">${r.a.o.length?r.a.o.map(oTxt).join('; '):'-'}</b></span>`}<span className=${'ml-auto text-xs font-medium '+(dt(r,m.k)?'text-rose-600':'text-mute')}>${dt(r,m.k)} mnt</span></div>`)}</div>
 <p className="mt-2 text-sm">Yield: <b>${pc(yl(r))}</b></p>
-<p className="mt-1 text-xs text-mute">Diinput ${r.by} · ${r.at}${r.vb?' · Diverifikasi '+r.vb+' · '+r.vat:''}</p>
+<p className="mt-1 text-xs text-mute">Diinput ${r.mi?M.filter(m=>r.mi[m.k]).map(m=>m.s+': '+r.mi[m.k].by).join(', '):r.by+' · '+r.at}${r.vb?' · Diverifikasi '+r.vb+' · '+r.vat:''}</p>
 <div className="mt-3 flex flex-wrap gap-2"><button className=${OU} onClick=${()=>setO(s=>({...s,[r.id]:!s[r.id]}))}>${o[r.id]?'Tutup Detail':'Lihat Detail'}</button>
 ${(V||r.st!=='Terverifikasi')&&html`<button className=${OU} onClick=${()=>onFix(r)}>${ic('Pencil')} Koreksi Data</button>`}
-${V&&r.st!=='Terverifikasi'&&html`<button className=${PR} onClick=${()=>onOk(r)}>${ic('CheckCircle2')} Verifikasi / Approve</button>`}</div>
+${V&&r.st!=='Terverifikasi'&&fullR(r)&&html`<button className=${PR} onClick=${()=>onOk(r)}>${ic('CheckCircle2')} Verifikasi / Approve</button>`}</div>
 ${o[r.id]&&html`<div className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
-${M.map(m=>r[m.k].ev.map(e=>html`<div key=${e.id} className="rounded-lg bg-bg p-2"><b>${m.n}</b> · ${e.type} · ${e.s}–${e.e} (${dur(e.s,e.e)} mnt)<div>${e.desc||'-'}</div><div className="text-mute">Tindakan: ${e.act||'-'}</div>${nph(e)>0&&html`<div className="mt-2 flex flex-wrap gap-2">${e.p.map((s,k)=>html`<img key=${k} src=${s} alt=${'Foto kendala '+(k+1)} onClick=${()=>setZ(s)} className="h-24 w-24 cursor-pointer rounded-lg border border-line object-cover" />`)}</div>`}</div>`))}
+${M.map(m=>r[m.k].ev.map(e=>html`<div key=${e.id} className="rounded-lg bg-bg p-2"><b>${m.n}</b> · ${e.type}${e.type==='Perlu Perbaikan'?'':' · '+e.s+'–'+e.e+' ('+dur(e.s,e.e)+' mnt)'}<div>${e.desc||'-'}</div><div className="text-mute">Tindakan: ${e.act||'-'}</div><div className="text-mute">Teknisi: ${e.tech||'-'} · Status: ${e.ph||'-'}</div>${nph(e)>0&&html`<div className="mt-2 flex flex-wrap gap-2">${e.p.map((s,k)=>html`<img key=${k} src=${s} alt=${'Foto kendala '+(k+1)} onClick=${()=>setZ(s)} className="h-24 w-24 cursor-pointer rounded-lg border border-line object-cover" />`)}</div>`}</div>`))}
 ${M.every(m=>!r[m.k].ev.length)&&html`<p className="text-mute">Tidak ada kejadian atau kendala.</p>`}
 ${r.cor.map((c,i)=>html`<div key=${'c'+i} className="rounded-lg bg-sky-500/10 p-2"><b>Koreksi ${i+1}</b> · ${c.u} · ${c.t}${c.ch.map(([l,a,b])=>html`<div key=${l}>${l}: ${String(a)} → <b>${String(b)}</b></div>`)}<div className="text-mute">Alasan: ${c.why}</div></div>`)}</div>`}
 </article>`)}${z&&html`<div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-3" onClick=${()=>setZ(null)}><img src=${z} alt="Foto kendala" className="max-h-full max-w-full rounded-lg" /></div>`}</div>`};
@@ -198,7 +207,7 @@ const so=(i,k,v)=>setF(s=>({...s,o:s.o.map((x,j)=>j===i?{...x,[k]:v}:x)}));
 return html`<div className="fixed inset-0 z-20 flex items-end justify-center bg-black/50 sm:items-center"><div className=${CD+' max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-b-none pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:rounded-b-xl'}>
 <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Koreksi Data · Batch ${r.batch}</h2><button aria-label="Tutup" onClick=${onClose}>${ic('X',20)}</button></div>
 <div className="space-y-3">${CF.map(([p,l])=>html`<${F} key=${p} l=${l}><div className="mb-1 text-xs text-mute">Nilai lama: <b className="text-ink">${String(get(r,p))}</b></div>
-${p==='shift'?html`<select className=${IN} value=${f[p]} onChange=${e=>setF({...f,[p]:e.target.value})}>${SH.map(s=>html`<option key=${s}>${s}</option>`)}</select>`:html`<input type=${p==='date'?'date':isN(p)?'number':'text'} min="0" className=${IN} value=${f[p]} onChange=${e=>setF({...f,[p]:e.target.value})} />`}<//>`)}
+${p==='shift'?html`<select className=${IN} value=${f[p]} onChange=${e=>setF({...f,[p]:e.target.value})}>${SH.map(s=>html`<option key=${s}>${s}</option>`)}</select>`:html`<input type=${p==='date'?'date':/\.(jm|js)$/.test(p)?'time':isN(p)?'number':'text'} min="0" className=${IN} value=${f[p]} onChange=${e=>setF({...f,[p]:e.target.value})} />`}<//>`)}
 ${r.a.o.length>0&&html`<div className="space-y-2 rounded-lg border border-line p-3"><h3 className="text-sm font-semibold">Output Autoclave</h3>${f.o.map((o,i)=>html`<div key=${o.id} className="space-y-2 rounded-lg bg-bg p-2"><div className="flex items-center justify-between gap-2 text-xs text-mute"><span>Item ${i+1} · nilai lama: <b className="text-ink">${oTxt(r.a.o.find(x=>x.id===o.id)||o)}</b></span><button className="text-rose-600" aria-label="Hapus item" onClick=${()=>setF(s=>({...s,o:s.o.filter((_,j)=>j!==i)}))}>${ic('Trash2',16)}</button></div>
 <select className=${IN} value=${o.t} onChange=${v=>setF(s=>({...s,o:s.o.map((x,j)=>j===i?{...x,t:v.target.value,q:(v.target.value==='Lainnya')!==(x.t==='Lainnya')?'':x.q}:x)}))}>${AC.map(([n])=>html`<option key=${n}>${n}</option>`)}</select>
 ${o.t==='Lainnya'?html`<div className="grid grid-cols-2 gap-2"><input placeholder="Nama Item" className=${IN} value=${o.n} onChange=${v=>so(i,'n',v.target.value)} /><input placeholder="Jumlah / Keterangan" className=${IN} value=${o.q} onChange=${v=>so(i,'q',v.target.value)} /></div>`:html`<div className="flex items-center gap-2"><input type="number" inputMode="numeric" min="0" className=${IN} value=${o.q} onChange=${v=>so(i,'q',v.target.value)} /><span className="text-sm font-medium text-mute">${un(o.t)}</span></div>`}</div>`)}</div>`}
@@ -250,16 +259,15 @@ return html`<div className="fixed inset-0 z-20 flex items-end justify-center bg-
 <${Er} t=${er} /></div>
 <div className="mt-4 grid grid-cols-2 gap-2"><button className=${OU} onClick=${onClose}>Batal</button><button className=${PR} onClick=${()=>{if(p!==c)return setEr('Konfirmasi password tidak sama.');const e=onSave(p);if(e)setEr(e)}}>Simpan Password</button></div></div></div>`};
 
-const Usr=({users,me,onTog})=>html`<div className="space-y-3"><section className=${CD}><h2 className="mb-2 font-semibold">Tambah User / Reset Password</h2><p className="text-sm text-mute">Dilakukan oleh Admin di dashboard Supabase: Authentication → Users. Setelah akun dibuat, daftarkan nama dan perannya lewat SQL sesuai panduan.</p></section>
-<section className=${CD}><h2 className="mb-2 font-semibold">Daftar User</h2><div className="divide-y divide-line">${users.map(u=>html`<div key=${u.id} className="flex items-start justify-between gap-2 py-3"><div><p className="text-sm font-medium">${u.name} <span className="text-mute">(${u.username})</span></p><p className="text-xs text-mute">${u.label||u.role}</p></div><div className="flex flex-col items-end gap-1"><${Bd} c=${u.active?GR:RD}>${u.active?'Aktif':'Nonaktif'}<//>${u.id!==me.id&&me.role==='Admin'&&html`<button className=${OU+' px-2 py-1 text-xs'} onClick=${()=>onTog(u)}>${u.active?'Nonaktifkan':'Aktifkan'}</button>`}</div></div>`)}</div></section></div>`;
+const Usr=({users,me,onTog})=>html`<div className="space-y-3"><section className=${CD}><h2 className="mb-2 font-semibold">Daftar User</h2><div className="divide-y divide-line">${users.map(u=>html`<div key=${u.id} className="flex items-start justify-between gap-2 py-3"><div><p className="text-sm font-medium">${u.name} <span className="text-mute">(${u.username})</span></p><p className="text-xs text-mute">${u.label||u.role}</p></div><div className="flex flex-col items-end gap-1"><${Bd} c=${u.active?GR:RD}>${u.active?'Aktif':'Nonaktif'}<//>${u.id!==me.id&&me.role==='Admin'&&html`<button className=${OU+' px-2 py-1 text-xs'} onClick=${()=>onTog(u)}>${u.active?'Nonaktifkan':'Aktifkan'}</button>`}</div></div>`)}</div></section></div>`;
 
 const App=()=>{
-const[users,setUsers]=useState([]),[R0,setR]=useState([]),[A,setA]=useState([]),[me,setMe]=useP(K.s,null);
+const[users,setUsers]=useState([]),[R0,setR]=useState([]),[A,setA]=useState([]),[me,setMe]=useState(null);
 const[ready,setReady]=useState(false),[sync,setSync]=useState('loading'),[syncErr,setSyncErr]=useState('');
 const R=R0.map(r=>r.a?r:{...r,a:{o:[],ev:[]}});
 const[tab,setTab]=useState(me&&me.role!=='Operator'?'mon':'input'),[d,setD]=useState(blank),[fix,setFix]=useState(null),[msg,setMsg]=useState(null),[err,setErr]=useState(''),[pv,setPv]=useState(null);
 const say=(t,ok=1)=>{setMsg({t,ok});setTimeout(()=>setMsg(null),ok?3500:5500)};
-const[gm,setGm]=useState(null);
+const[gm,setGm]=useState(null),[mt,setMt]=useState(0);
 const fail=(t,k)=>{say(t,0);if(k)setGm({k,n:Date.now()});else window.scrollTo({top:0,behavior:'smooth'})};
 
 const saveCloud=async(k,val)=>{
@@ -300,10 +308,8 @@ const syncFromCloud=async(init=false)=>{
 const boot=async()=>{
   try{
     if(!sb)throw new Error('Pustaka Supabase belum termuat. Periksa internet lalu muat ulang.');
-    const{data:{session}}=await sb.auth.getSession();
-    const pr=session?await getProfile(session.user.id):null;
-    if(pr){await syncFromCloud(true);setMe(pr)}
-    else{if(session)await sb.auth.signOut();setMe(null);setSync('ok');setSyncErr('')}
+    try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')||k===K.s||k==='lc_last').forEach(k=>localStorage.removeItem(k))}catch(e){}
+    setMe(null);setSync('ok');setSyncErr('');
   }catch(e){setSyncErr(e.message||String(e));setSync('err');setMe(null)}
   finally{setReady(true)}
 };
@@ -344,17 +350,37 @@ chk();
 return()=>{evs.forEach(e=>window.removeEventListener(e,act,true));clearInterval(iv);document.removeEventListener('visibilitychange',chk)};
 },[me,ready]);
 
-const submit=()=>{
-if(!d.date||!d.product.trim()||!d.batch.trim())return fail('Lengkapi tanggal, nama produk, dan nomor batch.');
-const bad=M.flatMap(m=>m.f.map(([f,l])=>[m.k,f,l])).find(([k,f])=>d[k][f]===''||+d[k][f]<0);
-if(bad)return fail('Isi angka yang valid: '+bad[2]+'.',bad[0]);
-if(+d.w.sisa>+d.w.in)return fail('Sisa Tunnel tidak boleh melebihi Vial Masuk.','w');
-if(d.a.o.some(o=>o.t==='Lainnya'?!o.n.trim()||!String(o.q).trim():o.q===''||+o.q<0))return fail('Lengkapi nama item dan jumlah pada Output Autoclave.','a');
-{const bm=M.find(m=>d[m.k].ev.some(e=>!e.s||!e.e));if(bm)return fail('Lengkapi waktu mulai dan selesai di semua kejadian.',bm.k)}
-const nm=k=>Object.fromEntries(Object.entries(d[k]).map(([f,v])=>[f,f==='ev'?v:f==='partner'?String(v).trim():+v]));
-const r={id:Date.now(),date:d.date,shift:d.shift,product:d.product.trim(),batch:d.batch.trim(),w:nm('w'),f:nm('f'),c:nm('c'),a:{o:d.a.o.map(o=>o.t==='Lainnya'?{...o,n:o.n.trim(),q:String(o.q).trim()}:{...o,n:'',q:+o.q}),ev:d.a.ev},by:me.name,at:ts(),st:'Menunggu',cor:[]};
-upR(p=>[...p,r]);log(me.name,'Submit Laporan','Batch '+r.batch+' · '+fd(r.date)+' '+r.shift+' · Yield '+pc(yl(r)));setD(blank());say('Laporan berhasil disubmit.');setTab('mon')};
-const ok=r=>{upR(p=>p.map(x=>x.id===r.id?{...x,st:'Terverifikasi',vb:me.name,vat:ts()}:x));log(me.name,'Verifikasi','Approve laporan Batch '+r.batch+' ('+fd(r.date)+' '+r.shift+')');say('Laporan terverifikasi.')};
+const fresh=async()=>{try{const m=await sbGetAll();return m[K.r]||[]}catch(e){return R0}};
+const upRF=async fn=>{const n=fn(await fresh());setR(n);await saveCloud(K.r,n)};
+const submit=async()=>{
+const m=M[mt],k=m.k,st=d[k].stat||'Produksi',np=st==='Tanpa Produksi',cn=st==='Dibatalkan';
+if(!d.date)return fail('Lengkapi tanggal.');
+if(!np&&!d.batch.trim())return fail('Lengkapi nomor batch.');
+if(st==='Produksi'&&!d.product.trim())return fail('Lengkapi nama produk.');
+if(cn&&!String(d[k].reason||'').trim())return fail('Isi alasan pembatalan.',k);
+if(np){
+if(!d[k].ev.length)return fail('Isi minimal satu kendala atau perbaikan.',k);
+if(d[k].ev.some(e=>!String(e.desc).trim()||!String(e.tech||'').trim()))return fail('Isi uraian dan teknisi pada setiap kendala.',k);
+}
+const bad=np?null:m.f.find(([f])=>d[k][f]===''?st==='Produksi':+d[k][f]<0);
+if(bad)return fail('Isi angka yang valid: '+bad[1]+'.',k);
+if(st==='Produksi'){
+if(k!=='a'&&(!d[k].jm||!d[k].js))return fail('Isi jam mulai dan jam selesai '+m.n+'.',k);
+if(k==='w'&&+d.w.sisa>+d.w.in)return fail('Sisa Tunnel tidak boleh melebihi Vial Masuk.','w');
+}
+if(!np&&k==='a'&&d.a.o.some(o=>o.t==='Lainnya'?!o.n.trim()||!String(o.q).trim():o.q===''||+o.q<0))return fail('Lengkapi nama item dan jumlah pada Output Autoclave.','a');
+if(d[k].ev.some(e=>e.type!=='Perlu Perbaikan'&&(!e.s||!e.e)))return fail('Lengkapi waktu mulai dan selesai di semua kejadian.',k);
+const piece=k==='a'?{o:np?[]:d.a.o.map(o=>o.t==='Lainnya'?{...o,n:o.n.trim(),q:String(o.q).trim()}:{...o,n:'',q:+o.q}),ev:d.a.ev,stat:st,reason:cn?String(d.a.reason||'').trim():''}:Object.fromEntries(Object.entries(d[k]).map(([f,v])=>[f,f==='ev'?v:f==='stat'?st:f==='reason'?(cn?String(v).trim():''):['partner','jm','js'].includes(f)?(np?'':String(v).trim()):(np?0:+v)]));
+const base=await fresh(),bt=np?'-':d.batch.trim(),pr=np?'-':d.product.trim();
+const ex=base.find(x=>x.date===d.date&&x.shift===d.shift&&x.batch.toLowerCase()===bt.toLowerCase());
+if(ex&&hasM(ex,k))return fail('Data '+m.n+' untuk batch ini sudah diinput'+(ex.mi&&ex.mi[k]?' oleh '+ex.mi[k].by:'')+'. Gunakan Koreksi Data di tab Monitoring.');
+const info={by:me.name,at:ts()};
+const rec=ex?{...ex,[k]:piece,mi:{...(ex.mi||{}),[k]:info},...(ex.st==='Terverifikasi'?{st:'Menunggu',vb:null,vat:null}:{})}:{id:Date.now(),date:d.date,shift:d.shift,product:pr,batch:bt,w:{in:0,sisa:0,partner:'',ev:[]},f:{fill:0,rej:0,partner:'',ev:[]},c:{out:0,rej:0,partner:'',ev:[]},a:{o:[],ev:[]},[k]:piece,mi:{[k]:info},by:me.name,at:ts(),st:'Menunggu',cor:[]};
+const n=ex?base.map(x=>x.id===ex.id?rec:x):[...base,rec];
+setR(n);await saveCloud(K.r,n);
+log(me.name,'Submit Laporan','Batch '+bt+' · '+fd(d.date)+' '+d.shift+' · '+m.n+(st!=='Produksi'?' ('+st+')':'')+(ex&&ex.st==='Terverifikasi'?' (verifikasi diulang)':''));
+setD(blank());say('Data '+m.n+' berhasil disubmit.');setTab('mon')};
+const ok=r=>{upRF(p=>p.map(x=>x.id===r.id?{...x,st:'Terverifikasi',vb:me.name,vat:ts()}:x));log(me.name,'Verifikasi','Approve laporan Batch '+r.batch+' ('+fd(r.date)+' '+r.shift+')');say('Laporan terverifikasi.')};
 const save=(r,f,why)=>{if(me.role==='Operator'&&(R.find(x=>x.id===r.id)||r).st==='Terverifikasi')return 'Operator tidak dapat mengoreksi laporan yang sudah terverifikasi.';const ch=[];let n=r;
 for(const[p,l]of CF){const o=get(r,p),v=f[p];if(String(o)===String(v))continue;
 if(isN(p)&&(String(v).trim()===''||+v<0))return 'Nilai angka tidak valid: '+l;
@@ -369,7 +395,7 @@ if(!ch.length)return 'Belum ada nilai yang diubah.';
 if(n.w.sisa>n.w.in)return 'Sisa Tunnel tidak boleh melebihi Vial Masuk.';
 if(!why.trim())return 'Alasan Koreksi (Reason for Change) wajib diisi.';
 const nr={...n,st:'Menunggu',vb:null,vat:null,cor:[...r.cor,{t:ts(),u:me.name,ch,why:why.trim()}]};
-upR(p=>p.map(x=>x.id===r.id?nr:x));
+upRF(p=>p.map(x=>x.id===r.id?nr:x));
 log(me.name,'Koreksi Data','Batch '+r.batch+' ('+fd(r.date)+' '+r.shift+'): '+ch.map(c=>c[0]+': '+c[1]+' → '+c[2]).join('; ')+' | Alasan: '+why.trim());
 setFix(null);say('Koreksi tersimpan. Laporan perlu diverifikasi ulang.');return ''};
 const tog=async u=>{const{data:ch,error}=await sb.from('profiles').update({active:!u.active}).eq('id',u.id).select();
@@ -382,7 +408,7 @@ const xProdF=(L,fl)=>{if(!chk())return;const n=fn(fl,'Produksi');xl(n,xProd(L,fl
 const pProdF=(L,fl)=>{setPv(rpt('Laporan Produksi dan Performa Line · '+mn(fl),fl,me.name,pProd(L,fl)));log(me.name,'Export PDF',L.length+' laporan · '+mn(fl)+' · '+rng(fl))};
 const pAudF=(L,fl)=>{setPv(rpt('Laporan Audit Trail',fl,me.name,'<p>Jumlah catatan: <b>'+L.length+'</b></p>'+tb(['Timestamp','User','Aksi','Detail'],L.map(a=>[a.t,a.u,a.a,a.x]))));log(me.name,'Export Audit Trail PDF',L.length+' catatan · '+rng(fl))};
 
-if(!ready)return html`<div className="grid min-h-[100dvh] place-items-center p-4 text-center"><div><div className="mx-auto mb-3 grid h-14 w-14 animate-pulse place-items-center rounded-2xl bg-navy text-white">${ic('Factory',28)}</div><p className="font-semibold">Log Line Cepha</p><p className="mt-1 text-sm text-mute">Menghubungkan ke database Supabase...</p></div></div>`;
+if(!ready)return html`<div className="grid min-h-[100dvh] place-items-center p-4 text-center"><div><div className="mx-auto mb-3 grid h-14 w-14 animate-pulse place-items-center rounded-2xl bg-navy text-white">${ic('Factory',28)}</div><p className="font-semibold">Log Line Cepha Injeksi</p><p className="mt-1 text-sm text-mute">Menghubungkan ke database Supabase...</p></div></div>`;
 if(!me)return html`<${Login} onLogin=${login} err=${err} sync=${sync} syncErr=${syncErr} onRetry=${boot} />`;
 const V=me.role!=='Operator',T=[...(V?[]:[['input','Input Laporan','ClipboardList']]),['mon','Monitoring','ListChecks'],...(V?[['ana','Analisa & Export','BarChart3'],['aud','Audit Trail','History']]:[]),...(me.role==='Admin'?[['usr','Kelola User','Users']]:[])];
 return html`<div className="pb-24"><header className="bg-navy text-white"><div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
@@ -390,7 +416,7 @@ return html`<div className="pb-24"><header className="bg-navy text-white"><div c
 <div className="flex items-center gap-2"><button className="rounded-lg bg-white/15 p-2" aria-label="Sinkronkan Data" title="Muat ulang data dari Cloud" onClick=${()=>syncFromCloud(false)}>${ic('RefreshCw',18)}</button><div className="text-right text-xs leading-tight"><p className="font-medium">${me.name}</p><p className="opacity-75">${me.label}</p></div><button className="rounded-lg bg-white/15 p-2" aria-label="Keluar" onClick=${logout}>${ic('LogOut',18)}</button></div></div>
 <nav className="mx-auto flex max-w-3xl gap-1 overflow-x-auto px-3 pb-2">${T.map(([k,n,i])=>html`<button key=${k} onClick=${()=>setTab(k)} className=${'flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm '+(tab===k?'bg-white font-medium text-slate-900':'text-white/80')}>${ic(i)} ${n}</button>`)}</nav></header>
 <main className="mx-auto max-w-3xl p-3">
-${tab==='input'&&!V&&html`<${Inp} d=${d} setD=${setD} submit=${submit} gm=${gm} />`}
+${tab==='input'&&!V&&html`<${Inp} d=${d} setD=${setD} submit=${submit} gm=${gm} t=${mt} setT=${setMt} />`}
 ${tab==='mon'&&html`<${Mon} R=${R} me=${me} onFix=${setFix} onOk=${ok} />`}
 ${tab==='ana'&&V&&html`<${Ana} R=${R} onX=${xProdF} onP=${pProdF} />`}
 ${tab==='aud'&&V&&html`<${Aud} A=${A} onP=${pAudF} />`}
